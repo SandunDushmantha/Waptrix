@@ -1,5 +1,5 @@
 <?php
-// components/footer.php - footer + bin/index.js + closing tags.
+
 global $basePath;
 $b = waptrix_e($basePath);
 ?>
