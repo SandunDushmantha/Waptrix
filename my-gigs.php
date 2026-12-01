@@ -1,6 +1,5 @@
 <?php
-// my-gigs.php - the gigs of the signed in person, with Edit and Delete buttons (URL: /Waptrix/my-gigs).
-// Only the gigs this person created are listed, so nobody can edit or delete somebody else's gig from here.
+// my-gigs.php - the gigs of the signed in person, with Edit and Delete buttons
 require_once __DIR__ . '/apis/config.php';
 waptrix_page_init();
 

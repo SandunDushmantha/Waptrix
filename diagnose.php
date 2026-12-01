@@ -1,7 +1,5 @@
 <?php
-/* diagnose.php - checks why images do not show. Open: yoursite/diagnose.php
-   It shows where the site thinks it lives, whether the image files exist, and whether the browser can open each image.
-   DELETE THIS FILE when you are done (it shows server folder names). */
+
 require_once __DIR__ . '/apis/config.php';
 list($root, $base) = waptrix_detect_paths();
 $dir = rtrim($root, '/') . '/' . WAPTRIX_UPLOAD_DIR;

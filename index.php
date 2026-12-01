@@ -1,6 +1,6 @@
 <?php
-// index.php - home page AND search results (URL: /Waptrix/ and /Waptrix/search?q=...)
-// /search?q=... is sent to this file by .htaccess (as ?search=1&q=...), so there is no separate search page.
+// index.php - home page AND search results.
+
 require_once __DIR__ . '/apis/config.php';
 waptrix_page_init();
 
@@ -43,7 +43,7 @@ require __DIR__ . '/components/header.php';
       <button type="submit" class="btn">Search</button>
     </form>
   </div>
-  <!-- Category cards: one row under the hero image (only the original categories; filled by bin/index.js) -->
+  <!-- Category cards -->
   <div class="cats-wrap"><div class="chips" id="chips" role="group" aria-label="Categories"></div></div>
   <h2 class="sec" id="secTitle"><?= $isSearch ? 'Search “' . waptrix_e($q) . '”' : 'Popular gigs' ?></h2>
   <div class="grid" id="feed" aria-live="polite"><div class="loader" role="status"><span class="spinner" aria-hidden="true"></span><b>Please wait&hellip;</b><span>Loading gigs for you</span></div></div>

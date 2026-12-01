@@ -1,5 +1,5 @@
 <?php
-// sitemap.php - open it as /Waptrix/sitemap.xml. Lists the home page, info pages and every gig.
+// Lists the home page, info pages and every gig.
 require_once __DIR__ . '/apis/config.php';
 waptrix_page_init();
 

@@ -1,18 +1,3 @@
--- =====================================================================
--- schema.sql - Waptrix database (MySQL / MariaDB)
--- Tables: category, user (sign in + seller), services, login_otp
---   services.images   = JSON array of image paths
---   services.packages = JSON array of the 5 packages
---
--- HOW TO IMPORT (phpMyAdmin):
---   1. Create / open the database waptrix_db and select it in the left sidebar
---   2. Go to the Import tab and upload this file
---
--- NOTE: this file does NOT drop or create the database (disabled on some hosts).
--- It only drops and re-creates the 4 tables inside the selected database,
--- so re-importing will reset those tables to the structure + dummy data below.
--- =====================================================================
-
 SET FOREIGN_KEY_CHECKS = 0;
 
 DROP TABLE IF EXISTS services;
@@ -22,9 +7,7 @@ DROP TABLE IF EXISTS category;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
--- ---------------------------------------------------------------------
--- 1. category
--- ---------------------------------------------------------------------
+--- category ---
 CREATE TABLE category (
   id   INT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(50) NOT NULL,
@@ -32,11 +15,7 @@ CREATE TABLE category (
   UNIQUE KEY uq_category_name (name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 2. user  (the person who signs in with e-mail + code, and the seller of gigs)
---    A new e-mail is added automatically when its code is verified (name and mobile stay empty).
---    mobile: WhatsApp number, digits only with country code (94771234567)
--- ---------------------------------------------------------------------
+--- user ---
 CREATE TABLE `user` (
   id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
   name          VARCHAR(50)  NULL,
@@ -48,14 +27,7 @@ CREATE TABLE `user` (
   UNIQUE KEY uq_user_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 3. services  (a gig)
---    category_id -> category.id
---    user_id     -> user.id (deleting a seller deletes his/her gigs)
---    images      -> ["upload/services/a.jpg", "upload/services/b.jpg", ...]
---    packages    -> [{"name":"Basic","price":3000,"delivery":"2 Days",
---                     "features":["1 concept","1 revision","PNG file"]}, ...]
--- ---------------------------------------------------------------------
+--- services----
 CREATE TABLE services (
   id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
   title       VARCHAR(100) NOT NULL,
@@ -77,9 +49,7 @@ CREATE TABLE services (
     ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 4. login_otp  (the 6 digit sign in codes, valid for 10 minutes; only a hash is stored)
--- ---------------------------------------------------------------------
+---login_otp  (the 6 digit sign in codes, valid for 10 minutes)---
 CREATE TABLE login_otp (
   id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
   email      VARCHAR(100) NOT NULL,
@@ -94,9 +64,7 @@ CREATE TABLE login_otp (
   KEY idx_login_otp_ip (ip, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- Dummy data
--- ---------------------------------------------------------------------
+--- Dummy data ---
 INSERT INTO category (name) VALUES
   ('Logo Design'),
   ('Web Development'),

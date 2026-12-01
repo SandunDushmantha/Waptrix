@@ -1,6 +1,5 @@
 <?php
-// order-confirm.php - order confirm page (URL: /Waptrix/order/k7m2x9qp4a/premier - the .htaccess sends it here as order-confirm.php?id=k7m2x9qp4a&package=premier).
-// The summary and the WhatsApp link are prepared by apis/services-api.php?action=get_order.
+
 require_once __DIR__ . '/apis/config.php';
 waptrix_page_init();
 
@@ -14,7 +13,7 @@ require __DIR__ . '/components/header.php';
 ?>
 <main id="main" class="wrap" data-page="order" data-id="<?= waptrix_e($orderGig) ?>" data-package="<?= waptrix_e($orderPackage) ?>">
   <h1>Confirm your order</h1>
-  <div class="big" id="orderImg" style="margin-top:14px"></div>   <!-- 16:9 frame: see "16:9 image frames" in bin/gigs.css -->
+  <div class="big" id="orderImg" style="margin-top:14px"></div>   <!-- 16:9 frame: see "16:9 image frames -->
   <div class="two" id="orderBoxes" aria-live="polite"><div class="state"><p>Loading…</p></div></div>
   <div class="moreg mo" id="moreWrap" hidden>
     <h2>More gigs you may like</h2>

@@ -1,6 +1,5 @@
 <?php
-// edit.php - edit one of YOUR OWN gigs (URL: /Waptrix/edit/k7m2x9qp4a - the .htaccess sends it here as edit.php?id=k7m2x9qp4a).
-// Not signed in: sent to the sign in page and back. Somebody else's gig: a "not allowed" page (the server checks it again when saving).
+
 require_once __DIR__ . '/apis/config.php';
 waptrix_page_init();
 

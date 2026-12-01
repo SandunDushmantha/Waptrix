@@ -1,6 +1,5 @@
 <?php
-// create.php - create a gig (URL: /Waptrix/create). Only for signed in people:
-// anyone else is sent to the sign in page and comes back here after signing in.
+// create.php - create a gig (URL: /Waptrix/create). Only for signed in users
 require_once __DIR__ . '/apis/config.php';
 waptrix_page_init();
 

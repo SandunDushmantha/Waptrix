@@ -1,5 +1,5 @@
 <?php
-// gig.php - gig page (URL: /Waptrix/gig/k7m2x9qp4a - the .htaccess sends it here as gig.php?id=k7m2x9qp4a). The data is loaded by bin/index.js from apis/services-api.php.
+
 require_once __DIR__ . '/apis/config.php';
 waptrix_page_init();
 
@@ -44,7 +44,7 @@ require __DIR__ . '/components/header.php';
 ?>
 <main id="main" class="wrap" data-page="gig" data-id="<?= $gig ? waptrix_e($gig['public_id']) : '' ?>">
   <?php
-  // Only the person who created this gig sees the Edit / Delete buttons (the server checks it again on every change).
+  // Only the person who created this gig sees the Edit / Delete buttons
   $isOwner = false;
   if ($gig && !empty($isLoggedIn)) {
       $ownerStmt = $pdo->prepare('SELECT user_id FROM services WHERE public_id = :p LIMIT 1');
