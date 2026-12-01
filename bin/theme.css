@@ -1,0 +1,163 @@
+/* =====================================================================
+   bin/theme.css - Waptrix shared styles (used by every page)
+   DARK THEME: all colours come from the variables in :root (section 1). Change them there to restyle the whole site.
+   Each section has its mobile styles first, then desktop (min-width: 768px).
+
+   1. Base
+   2. Shared components (buttons, gig cards, image rectangle, messages)
+   3. components/header.php - navbar
+   4. components/footer.php - footer
+
+   Page styles are in bin/index.css
+   ===================================================================== */
+
+
+/* =====================================================================
+   1. BASE
+   ===================================================================== */
+*{box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --bg:#0F172A;          /* page background (dark navy) */
+  --bg2:#0B1120;         /* deepest areas: footer, hero base */
+  --surface:#1E293B;     /* cards, navbar, boxes */
+  --surface2:#273449;    /* raised / hover surfaces */
+  --line:#334155;        /* borders */
+  --line2:#475569;       /* stronger borders (inputs) */
+  --text:#F8FAFC;        /* main text: white */
+  --muted:#CBD5E1;       /* secondary text */
+  --soft:#94A3B8;        /* hints, placeholders */
+  --accent:#C2410C;      /* buttons (white text on it) */
+  --accent-hi:#FB923C;   /* links, icons, highlights on dark */
+}
+/* Fonts: Roboto for text, Poppins for headings and buttons (Google Fonts, loaded in components/header.php).
+   The system fonts after them are the fallback when a browser or device cannot load Google Fonts. */
+body{margin:0;font-family:'Roboto','Poppins',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,.logo,.btn,.cat,.sec,.ct,.pr,.pg{font-family:'Poppins','Roboto',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit}
+
+
+/* =====================================================================
+   2. SHARED COMPONENTS (index.php, gig.php, order-confirm.php)
+   ===================================================================== */
+
+/* Orange button (navbar, search, order buttons) */
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:0 16px;min-height:40px;font-weight:600;font-size:14px}
+.btn[hidden]{display:none}
+.btn[disabled]{background:var(--surface2);color:var(--soft);cursor:not-allowed}
+
+/* Gig cards grid (home gigs, related gigs, more gigs) */
+.grid{display:grid;grid-template-columns:1fr;gap:12px;padding:0 16px}
+.card{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.th{height:120px;background:var(--line);overflow:hidden}
+.th img{display:block;width:100%;height:100%;object-fit:cover}
+.cb{padding:12px}
+.sl{font-size:12px;color:var(--muted)}
+.ct{font-weight:600;font-size:14px;margin:4px 0 8px}
+.pr{font-weight:800;font-size:14px}
+
+/* Loading placeholder cards */
+.sk .cb div{height:14px;margin:8px 0;border-radius:6px;background:var(--surface2)}
+
+/* Image rectangle (order image, no-JS gig images) */
+.big{height:130px;border-radius:12px;background:var(--line2);overflow:hidden}
+.big img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* Empty / error / loading message (spans the whole grid) */
+.state{grid-column:1/-1;padding:32px 16px;text-align:center;color:var(--muted)}
+.state h2{margin:0 0 6px;font-size:18px;color:var(--text)}
+.state p{margin:0;font-size:14px}
+
+/* Order button - compact, not full width (gig.php, order-confirm.php) */
+.cta{min-width:240px;min-height:44px;margin-top:20px;padding:0 28px;border-radius:10px;font-size:15px}
+
+@media(min-width:768px){
+  .grid{padding:0 48px;gap:24px;grid-template-columns:repeat(2,1fr)}
+  .th{height:180px}
+  .sl{font-size:13px}
+  .ct,.pr{font-size:16px}
+  .big{height:clamp(220px,26vw,380px);border-radius:16px}
+  .cta{font-size:16px;min-height:48px}
+}
+@media(min-width:1100px){
+  .grid{grid-template-columns:repeat(4,1fr)}
+}
+
+
+/* =====================================================================
+   3. COMPONENTS/HEADER.PHP - NAVBAR (and the signed in account menu)
+   ===================================================================== */
+.nav{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(15,23,42,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+/* Logo size: mobile 26-28px, desktop 30-32px (grows a little with the screen width) */
+.logo{font-size:clamp(26px,7vw,28px);line-height:1;white-space:nowrap;font-weight:800;letter-spacing:-1px;margin-right:auto}
+.logo span{color:#F97316}
+.signin{font-size:13px}
+.seller{display:inline-flex}
+.menu{display:none}
+
+/* Signed in: "+" create gig button (components/header.php) */
+.add-gig{gap:6px;height:40px;min-width:40px;padding:0 .5rem;font-size:14px;line-height:1;white-space:nowrap}
+.add-gig__icon{flex:none;display:block}
+.add-gig span{display:none}
+
+/* Signed in: avatar + menu */
+.acct{position:relative}
+.avatar{width:40px;height:40px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-weight:800;font-size:16px}
+.amenu{position:absolute;right:0;top:calc(100% + 8px);min-width:210px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.55);z-index:60}
+.amenu__email{padding:8px 12px 6px;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.amenu button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:none;border-radius:8px;font-size:14px;color:var(--text)}
+.amenu button:hover{background:var(--surface2)}
+
+@media(min-width:768px){
+  .nav{padding:18px 48px;gap:28px}
+  .logo{font-size:clamp(30px,2.5vw,32px)}
+  .signin{background:none;color:var(--muted);padding:0;min-height:0;font-size:15px}
+  .add-gig{padding:0 .5rem}
+  .add-gig span{display:inline}
+}
+
+
+/* =====================================================================
+   4. COMPONENTS/FOOTER.PHP - FOOTER
+   ===================================================================== */
+.footer{background:var(--bg2);color:var(--muted);margin-top:24px;border-top:1px solid var(--line)}
+.ft-in{display:grid;grid-template-columns:1fr 1fr;gap:28px 16px;padding:36px 16px 24px}
+.ft-brand{grid-column:1/-1}
+.footer .logo{color:#fff;display:inline-block;font-size:28px}
+.ft-brand p{color:var(--soft);font-size:14px;line-height:1.5;max-width:320px;margin:8px 0 0}
+.ft-col h4{margin:0 0 10px;font-size:14px;color:var(--text)}
+.ft-col a{display:block;color:var(--muted);font-size:14px;padding:6px 0}
+.ft-col a:hover{color:#fff;text-decoration:underline}
+.ft-bot{border-top:1px solid var(--line);padding:16px;font-size:13px;color:var(--soft);text-align:center}
+
+@media(min-width:768px){
+  .ft-in{grid-template-columns:2fr 1fr 1fr 1fr;padding:56px 48px 32px;gap:32px}
+  .ft-brand{grid-column:auto}
+  .ft-bot{padding:20px 48px;text-align:left}
+}
+
+
+/* =====================================================================
+   5. POLISH (hover, focus, placeholders)
+   ===================================================================== */
+::selection{background:var(--accent);color:#fff}
+.btn,.card,.cat,.pg,.a-input,.upload-box,.p,.amenu button{transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease,transform .15s ease}
+.btn:hover:not([disabled]){background:#EA580C}
+.btn:focus-visible,.cat:focus-visible,.pg:focus-visible,.avatar:focus-visible,.sl-btn:focus-visible,.dot:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--accent-hi);outline-offset:2px}
+.footer a:focus-visible,.footer button:focus-visible{outline-color:var(--accent-hi)}
+.card:hover{border-color:var(--accent-hi);transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.nav{position:sticky;top:0;z-index:50}
+
+/* Preloader shown while the gigs are loading */
+.loader{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:280px;color:var(--muted);font-size:15px;font-weight:500}
+.spinner{width:46px;height:46px;border:4px solid var(--line);border-top-color:var(--accent-hi);border-radius:50%;animation:wxspin .8s linear infinite}
+.loader b{font-family:'Poppins','Roboto',system-ui,sans-serif;font-weight:600;font-size:16px;color:var(--text)}
+@keyframes wxspin{to{transform:rotate(360deg)}}
+
+/* Image box: if an image is missing or fails to load, a neutral placeholder is shown instead of an empty box */
+.th,.big,.slide{position:relative}
+.th.is-empty::after,.big.is-empty::after,.slide.is-empty::after{content:attr(data-label);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;font-weight:700;font-size:14px;color:var(--soft)}
+.th.is-empty img,.big.is-empty img,.slide.is-empty img{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.card:hover{transform:none}.spinner{animation:wxspin 1.8s linear infinite!important}}

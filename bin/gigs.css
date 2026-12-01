@@ -1,0 +1,136 @@
+/* =====================================================================
+   bin/gigs.css - "My gigs" page, the edit page, the owner bar on a gig page,
+   and the confirm / success pop ups. Dark theme: all colours are the variables of bin/theme.css (:root).
+   Loaded by components/header.php after theme.css and index.css.
+   ===================================================================== */
+
+/* ---- pop ups: confirm + success (the alert box itself is in bin/index.css) ---- */
+.modal__actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:2px}
+.modal__actions .btn{min-width:112px;min-height:44px}
+.alert-icon--ok{background:rgba(74,222,128,.15);color:#4ADE80}
+.alert-icon--danger{background:rgba(248,113,113,.15);color:#F87171}
+
+/* ---- buttons ---- */
+.btn--danger{background:#DC2626;color:#fff;border:1px solid #DC2626}
+.btn--danger:hover:not([disabled]){background:#B91C1C;border-color:#B91C1C}
+.btn--sm{height:36px;min-height:36px;padding:0 14px;font-size:13px}
+
+/* ---- account menu: "My gigs" link ---- */
+.amenu__link{display:block;padding:10px 12px;border-radius:8px;font-size:14px;color:var(--text);text-decoration:none}
+.amenu__link:hover{background:var(--surface2)}
+
+/* ---- owner bar on a gig page (only the owner sees it) ---- */
+.owner-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 16px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent-hi);border-radius:12px}
+.owner-bar__t{margin-right:auto;font-weight:600;font-size:14px;color:var(--text)}
+
+/* ---- edit page: Delete gig button on the left of the form buttons ---- */
+.gform__actions #deleteGigBtn{margin-right:auto}
+
+/* ---- My gigs page ---- */
+.mg{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+.mg__head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.mg__head h1{margin:0;font-size:24px;line-height:1.2;color:var(--text)}
+.mg__lead{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.mg__count{margin:12px 0;font-size:13px;color:var(--soft)}
+.mg__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.mg-card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mg-card__img{position:relative;display:block;aspect-ratio:16/9;background:var(--surface2)}
+.mg-card__img img{display:block;width:100%;height:100%;object-fit:cover}
+.mg-card__img.is-empty img{display:none}
+.mg-card__img.is-empty::after{content:attr(data-label);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;font-weight:700;font-size:14px;color:var(--soft)}
+.mg-card__body{display:grid;gap:6px;padding:14px 14px 10px;flex:1}
+.mg-card__meta{font-size:12px;color:var(--soft)}
+.mg-card__t{margin:0;font-size:16px;line-height:1.35;font-weight:600}
+.mg-card__t a{color:var(--text);text-decoration:none}
+.mg-card__t a:hover{text-decoration:underline}
+.mg-card__price{font-weight:600;font-size:14px;color:var(--accent-hi)}
+.mg-card__actions{display:flex;gap:8px;padding:0 14px 14px}
+.mg-card__actions .btn{flex:1}
+@media(min-width:768px){.mg{padding:40px 48px 64px}.mg__head h1{font-size:30px}}
+
+/* =====================================================================
+   16:9 IMAGE FRAMES + CARD GRID - every place that shows a gig (service) image
+   Home / search / related gig cards (.th), the gig page slider (.slide), the big image (.big),
+   the order page image (#orderImg), My gigs cards (.mg-card__img) and the form thumbnails (.thumb)
+   all use a 16:9 frame that grows and shrinks with the screen width.
+   The WHOLE image is always shown (object-fit: contain): a 16:9 image fills the frame exactly,
+   any other shape (for example a square 1:1 image) is shown complete with dark bars on the sides - nothing is cut off.
+   This part is loaded after theme.css and index.css, so it replaces their fixed heights (120px, 180px, 200px ...).
+   ===================================================================== */
+.th,.slide,.big,.mg-card__img,.thumb{aspect-ratio:16/9;height:auto;overflow:hidden;background:var(--surface2);border-radius:0}   /* square corners: no corner of the picture is ever rounded off */
+.th img,.slide img,.big img,.mg-card__img img,.thumb img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+.slide{min-height:0;max-height:none}
+.slides{align-items:flex-start}
+/* on very wide screens the gig page slider stops growing, so a 16:9 slide never gets taller than the screen */
+.slider{max-width:860px}
+
+/* order page: the gig image is a 16:9 picture that is not wider than a normal gig image */
+#orderImg{width:100%;max-width:560px;height:auto!important}
+
+/* browsers without aspect-ratio support (very old phones): the padding trick gives the same 16:9 box */
+@supports not (aspect-ratio:16/9){
+  .th,.slide,.big,.mg-card__img,.thumb,#orderImg{height:0!important;padding-top:56.25%;position:relative}
+  .th>img,.slide>img,.big>img,.mg-card__img>img,.thumb>img{position:absolute;left:0;top:0}
+}
+
+/* ---- gig cards (home, search results, related gigs): CSS grid with repeat() ----
+   phone: 1 column | 520px and up: 2 columns | 1100px and up: 4 columns (the page loads 4 gigs per page on phones, 8 on bigger screens,
+   so the rows are always full). minmax(0,1fr) lets a long title wrap inside its card instead of stretching the column. */
+.grid{display:grid;grid-template-columns:repeat(1,minmax(0,1fr));max-width:1400px;margin-left:auto;margin-right:auto}
+@media(min-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* every card in a row has the same height; the text part fills the rest */
+.grid .card{display:flex;flex-direction:column;min-width:0}
+.grid .card .cb{flex:1}
+.card .ct{overflow-wrap:anywhere}
+
+/* My gigs: grid with repeat() too (1 column on a phone, more columns when there is room) */
+.mg__grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+
+/* =====================================================================
+   NOTHING COVERS OR CUTS THE PICTURE
+   - the picture sits inside its card with a small margin, so the rounded corners of the card never clip the picture
+   - the slider arrows are in the row of the dots under the picture (not on top of the picture)
+   - on the form thumbnails the "Cover" label and the Remove button are under the picture
+   ===================================================================== */
+.grid .card{padding:8px 8px 0}
+.grid .card .cb{padding:12px 4px 14px}
+.mg-card{padding:8px 8px 0}
+.mg-card__body{padding:12px 4px 8px}
+.mg-card__actions{padding:0 4px 12px}
+
+/* gig page slider: square picture frame with a thin border; arrows + dots in one row below it */
+.slides{border-radius:0;border:1px solid var(--line)}
+.dots{min-height:40px;align-items:center;margin-top:8px}
+.sl-btn{top:auto;bottom:2px;transform:none;width:36px;height:36px;font-size:20px;background:var(--surface2);color:var(--text);border:1px solid var(--line2)}
+.sl-prev{left:0}
+.sl-next{right:0}
+
+/* order page picture */
+#orderImg{border:1px solid var(--line);border-radius:0}
+
+/* create / edit form: thumbnails with their buttons under the picture */
+.thumbs{align-items:start}
+.thumb-item{display:flex;flex-direction:column;gap:6px;min-width:0}
+.thumb{position:relative;border:1px solid var(--line)}
+.thumb-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:30px}
+.thumb__cover,.thumb__no{position:static;display:inline-block;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700;line-height:1.4}
+.thumb__cover{background:var(--accent);color:#fff}
+.thumb__no{background:var(--surface2);color:var(--soft)}
+.thumb__x{position:static;width:auto;height:30px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:600;line-height:1;background:transparent;color:#F87171;border:1px solid rgba(248,113,113,.5);cursor:pointer}
+.thumb__x:hover{background:rgba(248,113,113,.12)}
+
+/* =====================================================================
+   A PICTURE IS SHOWN ONLY WHEN IT HAS LOADED COMPLETELY
+   Big images load line by line; without this you would see half a picture while it loads.
+   The frame keeps its 16:9 size and colour while it waits, then the whole picture fades in.
+   (.wx-js is set by components/header.php; if the script could not run the pictures appear after 6 seconds anyway.)
+   ===================================================================== */
+.wx-js .th img:not(.is-loaded),
+.wx-js .slide img:not(.is-loaded),
+.wx-js .big img:not(.is-loaded),
+.wx-js .mg-card__img img:not(.is-loaded),
+.wx-js .thumb img:not(.is-loaded){opacity:0;animation:wxReveal .01s linear 6s forwards}
+.th img,.slide img,.big img,.mg-card__img img,.thumb img{transition:opacity .25s ease}
+@keyframes wxReveal{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.th img,.slide img,.big img,.mg-card__img img,.thumb img{transition:none}}

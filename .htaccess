@@ -1,0 +1,87 @@
+# =====================================================================
+# .htaccess - clean addresses for Waptrix (the address bar never shows ".php")
+#
+#   /                      home
+#   /search?q=logo         search results (shown on the home page)
+#   /gig/k7m2x9qp4a        a gig. k7m2x9qp4a is the gig's PUBLIC ID (10 random letters/numbers)
+#   /order/k7m2x9qp4a/premier   order page for one package
+#   /sign-in               sign in with e-mail + code
+#   /create                create a gig (signed in people only)
+#   /my-gigs               the gigs you created, with Edit and Delete buttons (signed in people only)
+#   /edit/k7m2x9qp4a       edit one of YOUR OWN gigs (the id is the gig's public id)
+#   /about  /terms  /privacy    info pages
+#   /sitemap.xml
+#
+# Old addresses with .php (create.php, account/sign-in.php, info/about.php, index.php ...)
+# are sent (301) to the clean address, so .php is never shown.
+#
+# Needs Apache mod_rewrite + "AllowOverride All" (both are on in XAMPP and on InfinityFree).
+# Upload this file too: its name starts with a dot, so some file managers / zip tools hide it.
+# =====================================================================
+
+Options -Indexes
+DirectoryIndex index.php
+
+RewriteEngine On
+
+# ---- 1. Never allow direct access to internal files
+RewriteRule ^components/ - [F,L]
+RewriteRule ^apis/(config|mail)\.php$ - [F,L]
+RewriteRule \.sql$ - [F,L]
+
+# ---- 2. Hide .php: old addresses -> clean address (the folder of the site is kept, e.g. /Waptrix/)
+# /index and /index.php  ->  /
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\s/(.*/)?index(\.php)?(\?\S*)?\sHTTP [NC]
+RewriteRule ^ /%1 [R=301,L,QSA]
+
+# /create.php -> /create
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\s(/(?:\S*/)?)create\.php(?:\?\S*)?\sHTTP [NC]
+RewriteRule ^ %1create [R=301,L,QSA]
+
+# /account/sign-in.php -> /sign-in
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\s(/(?:\S*/)?)account/sign-in\.php(?:\?\S*)?\sHTTP [NC]
+RewriteRule ^ %1sign-in [R=301,L,QSA]
+
+# /info/about.php -> /about  (also terms, privacy)
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\s(/(?:\S*/)?)info/(about|privacy|terms)\.php(?:\?\S*)?\sHTTP [NC]
+RewriteRule ^ %1%2 [R=301,L,QSA]
+
+# /my-gigs.php -> /my-gigs
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\s(/(?:\S*/)?)my-gigs\.php(?:\?\S*)?\sHTTP [NC]
+RewriteRule ^ %1my-gigs [R=301,L,QSA]
+
+# /edit.php?id=k7m2x9qp4a -> /edit/k7m2x9qp4a
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\s(/(?:\S*/)?)edit\.php\?(?:\S*&)?id=([a-z0-9]{10})(?:&\S*)?\sHTTP [NC]
+RewriteRule ^ %1edit/%2? [R=301,L]
+
+# /gig.php?id=k7m2x9qp4a -> /gig/k7m2x9qp4a
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\s(/(?:\S*/)?)gig\.php\?(?:\S*&)?id=([a-z0-9]{10})(?:&\S*)?\sHTTP [NC]
+RewriteRule ^ %1gig/%2? [R=301,L]
+
+# /sitemap.php -> /sitemap.xml
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\s(/(?:\S*/)?)sitemap\.php(?:\?\S*)?\sHTTP [NC]
+RewriteRule ^ %1sitemap.xml [R=301,L]
+
+# ---- 3. Clean address -> the real file (the browser keeps showing the clean address)
+# Search is part of the home page
+RewriteRule ^search/?$ index.php?search=1 [L,QSA]
+
+# Gig page and order page (the id is the public id of the gig)
+RewriteRule ^gig/([a-z0-9]{10})/?$ gig.php?id=$1 [L,QSA]
+RewriteRule ^order/([a-z0-9]{10})/([A-Za-z0-9-]+)/?$ order-confirm.php?id=$1&package=$2 [L,QSA]
+RewriteRule ^order/?$ order-confirm.php [L,QSA]
+
+# Sign in page and create-a-gig page
+RewriteRule ^sign-in/?$ account/sign-in.php [L,QSA]
+RewriteRule ^account/?$ account/sign-in.php [L,QSA]
+RewriteRule ^create/?$ create.php [L,QSA]
+
+# My gigs page and the edit page (the id is the public id of the gig)
+RewriteRule ^my-gigs/?$ my-gigs.php [L,QSA]
+RewriteRule ^edit/([a-z0-9]{10})/?$ edit.php?id=$1 [L,QSA]
+
+# Info pages
+RewriteRule ^(about|privacy|terms)/?$ info/$1.php [L]
+
+# Sitemap
+RewriteRule ^sitemap\.xml$ sitemap.php [L]

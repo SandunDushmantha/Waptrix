@@ -1,0 +1,299 @@
+/* =====================================================================
+   bin/index.css - Waptrix page styles (DARK THEME - colours are variables from bin/theme.css :root)
+   Each section has its mobile styles first, then desktop (min-width: 768px).
+
+   1. index.php - home page and search results
+   2. gig.php + order-confirm.php - page wrapper
+   3. gig.php - gig page (image slider + 5 packages)
+   4. order-confirm.php - order confirm page
+   5. info/*.php - about, terms, privacy
+   6. account/sign-in.php - sign in with email + code
+   7. create.php - create a gig form
+
+   Shared styles (buttons, cards, navbar, footer) are in bin/theme.css
+   ===================================================================== */
+
+
+/* =====================================================================
+   1. INDEX.PHP - HOME PAGE AND SEARCH RESULTS
+   ===================================================================== */
+
+/* Hero */
+.hero{position:relative;isolation:isolate;color:#fff;padding:36px 16px 40px;background:#0B1120 url('hero-bg.jpg') center/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,17,32,.35) 0%,rgba(11,17,32,.78) 100%)}
+.hero h1{margin:0;color:#fff;font-size:22px;line-height:1.2;letter-spacing:-.5px;font-weight:700}.hero h1 span{color:#fff}.sub{font-size:14px;line-height:1.55;color:#fff;opacity:.92;margin:10px 0 18px;max-width:380px}
+
+/* Search bar */
+.search{display:flex;flex-direction:row;align-items:stretch;gap:8px;margin:0}
+.search .btn{flex:none;padding:0 18px}
+.search input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;font-size:16px;font-family:inherit;min-width:0;background:rgba(15,23,42,.78);color:#fff}
+.search input::placeholder{color:var(--soft)}
+.search input:focus{outline:2px solid var(--accent-hi);outline-offset:0;border-color:var(--accent-hi)}
+
+/* Category chips */
+/* Category cards: ONE row under the hero image (scrolls sideways on small screens) */
+.cats-wrap{padding:18px 16px 0}
+.chips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(118px,1fr);gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;min-height:118px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;color:var(--text);font-weight:600;font-size:13px;line-height:1.25;text-align:center;cursor:pointer;scroll-snap-align:start}
+.cat__ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:rgba(251,146,60,.14);color:var(--accent-hi)}
+.cat__ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cat:hover{border-color:var(--accent-hi);transform:translateY(-2px);background:var(--surface2)}
+.cat.is-active{background:var(--accent);border-color:var(--accent-hi)}
+.cat.is-active .cat__ic{background:rgba(255,255,255,.22);color:#fff}
+
+/* "Popular gigs" / "Search" title */
+.sec{margin:0;padding:24px 16px 12px;font-size:20px;font-weight:700;letter-spacing:-.3px;overflow-wrap:anywhere}
+
+/* Pagination */
+.pager{display:flex;justify-content:center;gap:8px;padding:24px 16px 40px}
+.pg{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:600;font-size:14px}
+.pg:hover:not([disabled]):not(.on){border-color:var(--accent-hi)}
+.pg.on{background:var(--accent);border-color:var(--accent-hi);color:#fff}
+.pg[disabled]{opacity:.45;cursor:not-allowed}
+.pg--gap{border-color:transparent;background:none;min-width:24px}
+
+@media(min-width:768px){
+  .hero{padding:72px 48px 84px}
+  .hero h1{font-size:clamp(26px,2.6vw,36px);letter-spacing:-1px}
+  .sub{font-size:18px;max-width:600px}
+  .search{flex-direction:row;max-width:680px}
+  .search input{flex:1;font-size:16px}
+  .cats-wrap{padding:28px 48px 0}
+  .chips{grid-auto-columns:minmax(112px,1fr);gap:14px}
+  .cat{font-size:14px;padding:18px 10px 14px}
+  .cat__ic{width:50px;height:50px}
+  .sec{padding:48px 48px 18px;font-size:28px}
+  .pager{justify-content:flex-end;padding:32px 48px 64px}
+}
+
+
+/* =====================================================================
+   2. GIG.PHP + ORDER-CONFIRM.PHP - PAGE WRAPPER
+   ===================================================================== */
+.wrap{padding:16px}
+.wrap h1{margin:0;font-size:20px;line-height:1.15;letter-spacing:-.5px;font-weight:800}
+.wrap h2{margin:22px 0 10px;font-size:16px;letter-spacing:-.3px}
+
+@media(min-width:768px){
+  .wrap{padding:36px 48px 64px}
+  .wrap h1{font-size:clamp(26px,2.8vw,38px);letter-spacing:-1px}
+  .wrap h2{font-size:22px;margin:40px 0 14px}
+}
+
+
+/* =====================================================================
+   3. GIG.PHP - GIG PAGE
+   Left: title, image slider, about. Right: 5 packages stacked.
+   (slider and Order Now button behaviour: bin/index.js)
+   ===================================================================== */
+
+/* Two column layout (mobile: one column) */
+.detail{display:grid;gap:8px}
+.main,.side{min-width:0}
+
+/* Seller line and description */
+.meta{font-size:13px;color:var(--muted);margin:8px 0 14px}
+.about{margin:0;font-size:14px;color:var(--muted);line-height:1.6}
+
+/* Image slider */
+.slider{position:relative}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:12px}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;height:200px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--muted);background:var(--surface2);overflow:hidden}
+.slide img{display:block;width:100%;height:100%;object-fit:cover}
+.sl-btn{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(11,17,32,.8);color:#fff;font-size:22px;line-height:1}
+.sl-prev{left:10px}
+.sl-next{right:10px}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.dot{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:var(--line2)}
+.dot.on{background:var(--accent-hi)}
+
+/* Package cards (5, stacked, selectable with radio button) */
+.pkgs{display:grid;gap:10px}
+.p{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer}
+.p:hover{border-color:var(--line2)}
+.p:has(input:checked){border-color:var(--accent-hi);box-shadow:0 0 0 1px var(--accent-hi);background:rgba(251,146,60,.10)}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pn{display:flex;align-items:center;gap:10px}
+.pn b{color:var(--accent-hi);font-size:14px}
+.p input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.n{font-size:18px;font-weight:800}
+.dl{font-size:13px;color:var(--muted);padding-left:30px}
+.f{display:block;font-size:13px;color:var(--muted);line-height:1.7;padding-left:30px}
+.f span{display:block}
+.hint{margin:14px 0 0;font-size:13px;color:var(--muted)}
+.side .cta{width:100%;margin-top:14px}
+
+/* Related gigs */
+.related{margin:0 -16px}
+.related h2{padding:0 16px}
+
+@media(min-width:768px){
+  .meta{font-size:15px}
+  .about{font-size:16px}
+  .slide{height:clamp(260px,30vw,420px)}
+  .slides{border-radius:16px}
+  .main,.side{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px}
+  .side h2{margin-top:0}
+  .detail{gap:24px}
+  .n{font-size:20px}
+  .related{margin:0}
+  .related h2{padding:0}
+  .related .grid{padding:0}
+}
+@media(min-width:900px){
+  .detail{grid-template-columns:minmax(0,1fr) 400px;gap:32px;align-items:start}
+}
+@media(min-width:900px) and (min-height:900px){
+  .side{position:sticky;top:16px}
+}
+
+
+/* =====================================================================
+   4. ORDER-CONFIRM.PHP - ORDER CONFIRM PAGE
+   ===================================================================== */
+
+/* Order summary and WhatsApp message boxes */
+.two{display:grid;gap:12px;margin-top:12px}
+.box,.msg{border-radius:12px;padding:16px;font-size:14px;line-height:1.9}
+.box{background:var(--surface);border:1px solid var(--line)}
+.msg{background:var(--surface2);border:1px solid var(--line)}
+.lbl{font-size:11px;font-weight:800;color:var(--accent-hi);letter-spacing:.5px;margin-bottom:8px}
+
+/* More gigs (mobile only) */
+.moreg{margin:0 -16px}
+.moreg h2{padding:0 16px}
+
+@media(min-width:768px){
+  .two{grid-template-columns:1fr 1fr;gap:24px}
+  .box,.msg{padding:26px;font-size:16px}
+  .lbl{font-size:12px}
+  .moreg{margin:0}
+  .moreg h2{padding:0}
+  .moreg .grid{padding:0}
+  .mo{display:none}
+}
+
+
+/* =====================================================================
+   5. INFO/*.PHP - ABOUT, TERMS, PRIVACY
+   ===================================================================== */
+.info > *{max-width:820px}
+.info p{margin:0 0 12px;font-size:15px;line-height:1.7;color:var(--muted)}
+
+@media(min-width:768px){
+  .info p{font-size:16px}
+}
+
+
+/* =====================================================================
+   6. ACCOUNT/SIGN-IN.PHP - SIGN IN (email + one time code)
+      behaviour: bin/index.js
+   ===================================================================== */
+.auth{display:flex;justify-content:center;padding:24px 16px 40px}
+.auth__box{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 18px}
+.auth__box h1{margin:0 0 8px;font-size:24px;letter-spacing:-.5px;font-weight:800}
+.auth__lead{margin:0 0 18px;font-size:14px;line-height:1.6;color:var(--muted)}
+.a-field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.a-field label{font-size:14px;font-weight:600}
+.a-input{width:100%;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;font-size:16px;font-family:inherit;background:var(--bg);color:var(--text)}
+.a-input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
+.a-input:focus{outline:2px solid var(--accent-hi);outline-offset:0;border-color:var(--accent-hi)}
+.a-input[aria-invalid="true"]{border-color:#F87171;outline-color:#F87171}
+.a-otp{text-align:center;font-size:24px;font-weight:700;letter-spacing:.4em;padding-left:calc(14px + .4em)}
+.a-btn{width:100%;min-height:46px;border-radius:10px;font-size:15px}
+.a-actions{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+.a-link{border:0;background:none;padding:6px 2px;font-size:14px;color:var(--accent-hi);font-weight:600;text-decoration:underline}
+.a-link[disabled]{color:var(--soft);text-decoration:none;cursor:not-allowed}
+.a-status{margin:14px 0 0;font-size:14px;line-height:1.5;min-height:1em}
+.a-status:empty{display:none}
+.a-status.is-ok{color:#4ADE80}
+.a-status.is-err{color:#F87171}
+.a-status.is-info{color:var(--muted)}
+
+@media(min-width:768px){
+  .auth{padding:56px 48px 80px}
+  .auth__box{padding:32px 28px}
+  .auth__box h1{font-size:28px}
+  .auth__lead{font-size:15px}
+}
+
+
+/* =====================================================================
+   7. CREATE.PHP - CREATE A GIG (components/gig-form.php, behaviour: bin/index.js)
+   ===================================================================== */
+.gwrap{display:flex;justify-content:center;padding:16px 16px 40px}
+.gform{width:100%;max-width:860px}
+.gform h1{margin:0 0 6px;font-size:24px;letter-spacing:-.5px;font-weight:800}
+.gform__lead{margin:0 0 16px;font-size:14px;color:var(--muted)}
+.gsec{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-bottom:16px}
+.gsec h2{margin:0 0 14px;font-size:17px;letter-spacing:-.3px}
+.f-hint{display:block;font-size:12px;color:var(--muted);line-height:1.5}
+textarea.a-input{resize:vertical;min-height:90px;line-height:1.5}
+select.a-input{appearance:auto}
+
+/* Image upload */
+.upload-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:120px;border:2px dashed var(--line2);border-radius:12px;background:var(--bg);color:var(--muted);font-weight:600;font-size:14px;cursor:pointer;margin-bottom:12px}
+.upload-box:hover,.upload-box.is-drag,.upload-box:focus-visible{background:var(--surface2);border-color:var(--accent-hi);color:#fff;outline:0}
+.upload-box.is-full{opacity:.5}
+.upload-box .icon{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.thumbs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}
+.thumbs:empty{display:none}
+.thumb{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--surface2)}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.thumb__cover{position:absolute;left:6px;top:6px;background:rgba(11,17,32,.85);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px}
+.thumb__x{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(11,17,32,.85);color:#fff;font-size:18px;line-height:1;padding:0}
+
+/* 5 package cards */
+.pk-form{display:grid;gap:12px}
+.pk-card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.pk-card h3{margin:0 0 10px;font-size:15px;color:var(--accent-hi)}
+.pk-card .a-field:last-child{margin-bottom:0}
+
+.gform__actions{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+.gform__actions .btn{min-height:46px;padding:0 24px;border-radius:10px;font-size:15px}
+.btn--ghost{background:transparent;color:var(--text);border:1px solid var(--line2)}
+.btn--ghost:hover:not([disabled]){background:var(--surface2)}
+
+@media(min-width:768px){
+  .gwrap{padding:48px 48px 72px}
+  .gform h1{font-size:30px}
+  .gsec{padding:24px 26px}
+  .thumbs{grid-template-columns:repeat(4,1fr)}
+  .pk-form{grid-template-columns:repeat(2,1fr)}
+}
+
+/* Category dropdown + "+" button, and the "Add a category" pop up */
+.cat-row{display:flex;gap:10px;align-items:stretch}
+.cat-row .a-input{flex:1;min-width:0}
+.cat-add{flex:none;width:48px;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--accent-hi);border:1px solid var(--line2);border-radius:10px;padding:0;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.cat-add:hover{background:var(--surface2);border-color:var(--accent-hi)}
+.cat-row + .f-hint{margin-top:6px}
+
+.modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.modal[hidden]{display:none}
+.modal__box{background:var(--surface);border:1px solid var(--line);border-radius:16px;width:100%;max-width:460px;max-height:90vh;overflow:auto;padding:22px;box-shadow:0 30px 70px -12px rgba(0,0,0,.7)}
+.modal__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.modal__head h2{margin:0;font-size:20px}
+.modal__x{width:36px;height:36px;border:0;border-radius:50%;background:var(--surface2);color:#fff;font-size:22px;line-height:1;padding:0;cursor:pointer}
+.modal__x:hover{background:var(--line2)}
+.cat-new{display:flex;gap:10px;margin:14px 0 6px}
+.cat-new .a-input{flex:1;min-width:0}
+.cat-new .btn{flex:none;padding:0 22px}
+.modal__sub{margin:18px 0 8px;font-size:15px}
+.cat-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:220px;overflow:auto}
+.cat-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 14px;font-weight:500;overflow-wrap:anywhere}
+.cat-del{flex:none;background:transparent;color:#F87171;border:1px solid rgba(248,113,113,.55);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.cat-del:hover{background:rgba(248,113,113,.12)}
+.cat-empty{font-size:14px;color:var(--muted);padding:6px 2px}
+.modal__foot{display:flex;justify-content:flex-end;margin-top:18px}
+@media(max-width:480px){.modal{align-items:flex-end;padding:0}.modal__box{border-radius:16px 16px 0 0;max-width:none}}
+
+/* Alert pop up (error messages of the create form) */
+.modal--alert{z-index:300;align-items:center}
+.modal__box--sm{max-width:380px;text-align:center;padding:26px 22px 22px}
+.modal__box--sm h2{margin:0;font-size:20px}
+.modal__box--sm p{margin:8px 0 20px;color:var(--muted);line-height:1.55;font-size:15px;overflow-wrap:anywhere}
+.modal__box--sm .btn{min-width:120px;min-height:44px;padding:0 28px}
+.alert-icon{width:58px;height:58px;margin:0 auto 14px;border-radius:50%;background:rgba(251,146,60,.16);color:var(--accent-hi);font:700 32px/58px 'Poppins','Roboto',system-ui,sans-serif}
+@media(max-width:480px){.modal--alert{align-items:center;padding:16px}.modal--alert .modal__box{border-radius:16px}}
