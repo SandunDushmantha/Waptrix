@@ -1,7 +1,5 @@
 <?php
-/* apis/image.php - sends one uploaded gig image (upload/services/<file>).
-   Used by the site as a backup when the browser cannot open the image file directly
-   (for example when a host blocks the upload folder). Only image files inside upload/services are allowed. */
+/* send uploaded gig images */
 $file = basename((string) ($_GET['f'] ?? ''));
 if (!preg_match('/^[A-Za-z0-9._-]+\.(jpe?g|png|gif|webp)$/i', $file)) {
     http_response_code(404);

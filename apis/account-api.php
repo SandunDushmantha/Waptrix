@@ -1,20 +1,7 @@
 <?php
-/* =====================================================================
-   apis/account-api.php - sign in with e-mail + one time code (no password, no sign up form)
-   Everything happens on the server and every answer is JSON.
-   The code is valid for WAPTRIX_OTP_EXPIRY_MINUTES (10) minutes. People are rows of the `user` table.
-
-   TEMPORARY DEMO MODE: any valid e-mail can sign in with the code 000000 (WAPTRIX_DEMO_CODE in config.php).
-   The real flow (random code stored in `login_otp` + e-mail through SMTP) is kept below, commented out with //.
-   To switch back: remove the demo lines and delete the // in front of the real code.
-
-   POST ?action=request_otp   {"email": "a@b.com"}              (demo: just accepts the e-mail)
-   POST ?action=verify_otp    {"email": "a@b.com", "code": "123456"}   signs in (a new e-mail is added to the `user` table automatically)
-   POST ?action=logout
-   ===================================================================== */
 
 include_once __DIR__ . '/config.php';
-// include_once __DIR__ . '/mail.php';   // TEMPORARY: the e-mail sender (SMTP) is switched off while the demo code 000000 is used
+// TEMPORARY: SMTP off, demo code 000000 in use
 
 waptrix_json_headers();
 
@@ -52,19 +39,19 @@ try {
             if ($email === '') {
                 waptrix_fail(422, 'Please enter a valid email address.');
             }
-            // ---------- DEMO MODE (temporary): no code is generated, stored or e-mailed ----------
+            // ---------- DEMO MODE (temporary): no code generated or sent ----------
             waptrix_ok(
                 ['email' => $email, 'expires_in' => WAPTRIX_OTP_EXPIRY_MINUTES * 60, 'cooldown' => 0],
                 'Demo mode: enter the code ' . WAPTRIX_DEMO_CODE . ' to sign in.'
             );
 
-            // ---------- REAL FLOW (switched off): random code + `login_otp` table + SMTP e-mail ----------
+            // ---------- REAL FLOW (off): random code + `login_otp` + SMTP ----------
             // $ip = waptrix_client_ip();
 
             // clean old codes
             // $pdo->exec('DELETE FROM login_otp WHERE created_at < (NOW() - INTERVAL 1 DAY)');
 
-            // 1) wait between two codes
+            // 1) cooldown between codes
             // $last = $pdo->prepare('SELECT TIMESTAMPDIFF(SECOND, created_at, NOW()) FROM login_otp WHERE email = :e ORDER BY id DESC LIMIT 1');
             // $last->execute([':e' => $email]);
             // $ago = $last->fetchColumn();
@@ -72,7 +59,7 @@ try {
             //     $wait = WAPTRIX_OTP_COOLDOWN_SECONDS - (int) $ago;
             //     waptrix_fail(429, "Please wait $wait seconds before asking for a new code.", ['retry_after' => $wait]);
             // }
-            // 2) codes per hour (per e-mail and per IP)
+            // 2) hourly limits (email and IP)
             // $cnt = $pdo->prepare('SELECT COUNT(*) FROM login_otp WHERE email = :e AND created_at > (NOW() - INTERVAL 1 HOUR)');
             // $cnt->execute([':e' => $email]);
             // if ((int) $cnt->fetchColumn() >= WAPTRIX_OTP_MAX_PER_HOUR) {
@@ -86,7 +73,7 @@ try {
             //     }
             // }
 
-            // new code: older unused codes of this e-mail stop working
+            // new code: old unused codes stop working
             // $code = str_pad((string) random_int(0, 999999), WAPTRIX_OTP_LENGTH, '0', STR_PAD_LEFT);
             // $pdo->prepare('UPDATE login_otp SET used_at = NOW() WHERE email = :e AND used_at IS NULL')->execute([':e' => $email]);
             // $pdo->prepare(
@@ -115,12 +102,12 @@ try {
                 waptrix_fail(422, 'Please enter the ' . WAPTRIX_OTP_LENGTH . ' digit code.');
             }
 
-            // ---------- DEMO MODE (temporary): the only accepted code is WAPTRIX_DEMO_CODE ----------
+            // ---------- DEMO MODE (temporary): only WAPTRIX_DEMO_CODE accepted ----------
             if (!hash_equals(WAPTRIX_DEMO_CODE, $code)) {
                 waptrix_fail(400, 'Invalid code. please try again later.');
             }
 
-            // ---------- REAL CHECK (switched off): compares with the code saved in `login_otp` ----------
+            // ---------- REAL CHECK (off): compare with code in `login_otp` ----------
             // $stmt = $pdo->prepare(
             //     'SELECT id, code_hash, attempts, (expires_at > NOW()) AS still_valid
             //      FROM login_otp WHERE email = :e AND used_at IS NULL ORDER BY id DESC LIMIT 1'
@@ -142,7 +129,7 @@ try {
             // correct code
             // $pdo->prepare('UPDATE login_otp SET used_at = NOW() WHERE id = :id')->execute([':id' => $otp['id']]);
 
-            // signed in: find or create the user
+            // find or create user
             $exists = $pdo->prepare('SELECT id FROM `user` WHERE email = :e LIMIT 1');
             $exists->execute([':e' => $email]);
             $userId = $exists->fetchColumn();

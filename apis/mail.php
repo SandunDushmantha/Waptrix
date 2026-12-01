@@ -1,42 +1,28 @@
 <?php
-/* =====================================================================
-   apis/mail.php - sends e-mails through Gmail SMTP (used for the sign in code)
-
-   HOW TO SET UP GMAIL
-   1. Open your Google Account > Security and turn on 2-Step Verification.
-   2. Security > "App passwords" > create one (name: Waptrix).
-   3. Paste the 16 letter app password into $SMTP_PASSWORD below.
-      (A normal Gmail password does NOT work for SMTP.)
-   Never share this file or upload it to GitHub with the password inside.
-   ===================================================================== */
+/* apis/mail.php - sends e-mails through Gmail SMTP */
 
 if (defined('WAPTRIX_MAIL_LOADED')) {
     return;
 }
 define('WAPTRIX_MAIL_LOADED', true);
 
-/* ---------------------------------------------------------------------
-   SETTINGS
-   --------------------------------------------------------------------- */
-$MAIL_MODE       = 'smtp';                          // 'smtp' = send with Gmail | 'log' = do not send, write the mail to the PHP error log (testing only)
+/* SETTINGS */
+$MAIL_MODE       = 'smtp';                          // 'smtp' = send 
 $SMTP_HOST       = 'smtp.gmail.com';
-$SMTP_PORT       = 465;                             // 465 with 'ssl'  |  587 with 'tls'
-$SMTP_SECURE     = 'ssl';                           // 'ssl', 'tls' or 'none'
+$SMTP_PORT       = 465;                             // 465 = ssl 
+$SMTP_SECURE     = 'ssl';                           // 'ssl'/'tls'
 $SMTP_USERNAME   = 'dushmanthasandundev@gmail.com';
-$SMTP_PASSWORD   = 'nblbpiwuxmihkjif';                              // <-- Gmail APP PASSWORD (16 letters, spaces are ignored)
-$SMTP_FROM_EMAIL = 'dushmanthasandundev@gmail.com'; // Gmail only allows your own address here
+$SMTP_PASSWORD   = 'nblbpiwuxmihkjif';              // app password
+$SMTP_FROM_EMAIL = 'dushmanthasandundev@gmail.com'; // Gmail address
 $SMTP_FROM_NAME  = 'Waptrix';
-$SMTP_VERIFY_PEER = true;                           // keep true. If XAMPP says "certificate verify failed", set openssl.cafile in php.ini instead of turning this off
+$SMTP_VERIFY_PEER = true;                          
 
-/* ---------------------------------------------------------------------
-   SMTP client (no libraries needed)
-   --------------------------------------------------------------------- */
+/* SMTP client */
 class WaptrixSmtpException extends RuntimeException
 {
 }
 
-// Finds a CA certificate file so Gmail's SSL certificate can be verified.
-// php.ini (openssl.cafile) wins. If it is empty (typical XAMPP) common locations are tried.
+// Finds a CA certificate file
 function waptrix_find_cafile()
 {
     $ini = (string) ini_get('openssl.cafile');
@@ -44,14 +30,14 @@ function waptrix_find_cafile()
         return $ini;
     }
     $paths = [
-        dirname(PHP_BINARY) . '/extras/ssl/cacert.pem',           // XAMPP (php/extras/ssl)
-        dirname(PHP_BINARY) . '/../apache/bin/curl-ca-bundle.crt', // XAMPP (apache/bin)
+        dirname(PHP_BINARY) . '/extras/ssl/cacert.pem',           // XAMPP
+        dirname(PHP_BINARY) . '/../apache/bin/curl-ca-bundle.crt', 
         'C:/xampp/php/extras/ssl/cacert.pem',
         'C:/xampp/apache/bin/curl-ca-bundle.crt',
         '/Applications/XAMPP/xamppfiles/share/curl/curl-ca-bundle.crt',
         '/opt/lampp/share/curl/curl-ca-bundle.crt',
-        '/etc/ssl/certs/ca-certificates.crt',                    // Debian / Ubuntu
-        '/etc/pki/tls/certs/ca-bundle.crt',                      // CentOS / CloudLinux (cPanel)
+        '/etc/ssl/certs/ca-certificates.crt',                    
+        '/etc/pki/tls/certs/ca-bundle.crt',                      
         '/etc/ssl/cert.pem',
     ];
     foreach ($paths as $f) {
@@ -233,9 +219,7 @@ class WaptrixSmtpMailer
     }
 }
 
-/* ---------------------------------------------------------------------
-   Sign in code e-mail
-   --------------------------------------------------------------------- */
+/* Sign in code e-mail */
 function waptrix_otp_email_html($code, $minutes)
 {
     $e = function ($v) {
@@ -243,23 +227,78 @@ function waptrix_otp_email_html($code, $minutes)
     };
     $name = $e(WAPTRIX_SITE_NAME);
     $font = "'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>'
-        . '<body style="margin:0;padding:0;background-color:#FFF7ED;">'
-        . '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Your ' . $name . ' sign in code is ' . $e($code) . '</div>'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFF7ED;"><tr><td align="center" style="padding:32px 16px;">'
-        . '<table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:480px;">'
-        . '<tr><td align="center" style="padding:0 0 18px 0;font-family:' . $font . ';font-size:26px;font-weight:800;letter-spacing:-1px;color:#1C1917;">' . $name . '<span style="color:#F97316;">.</span></td></tr>'
-        . '<tr><td style="background-color:#ffffff;border:1px solid #FED7AA;border-radius:16px;padding:32px 28px;font-family:' . $font . ';color:#1C1917;">'
-        . '<h1 style="margin:0 0 10px 0;font-size:22px;line-height:1.3;">Your sign in code</h1>'
-        . '<p style="margin:0 0 20px 0;font-size:15px;line-height:1.6;color:#57534E;">Enter this code to sign in to ' . $name . '.</p>'
-        . '<div style="background-color:#FFEDD5;border:1px solid #FDBA74;border-radius:12px;padding:22px 12px;text-align:center;font-family:Consolas,Menlo,monospace;font-size:36px;font-weight:700;letter-spacing:10px;color:#C2410C;">' . $e($code) . '</div>'
-        . '<p style="margin:20px 0 0 0;font-size:13px;line-height:1.6;color:#57534E;">This code expires in <strong>' . (int) $minutes . ' minutes</strong>. Do not share it with anyone. If you did not ask for it, you can ignore this e-mail.</p>'
-        . '</td></tr>'
-        . '<tr><td align="center" style="padding:18px 8px 0 8px;font-family:' . $font . ';font-size:12px;color:#78716C;">&copy; ' . date('Y') . ' ' . $name . '. This is an automated message, please do not reply.</td></tr>'
-        . '</table></td></tr></table></body></html>';
+
+    ob_start();
+    ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body style="margin:0;padding:0;background-color:#FFF7ED;">
+
+    <!-- Inbox preview text -->
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">
+        Your <?= $name ?> sign in code is <?= $e($code) ?>
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFF7ED;">
+        <tr>
+            <td align="center" style="padding:32px 16px;">
+
+                <table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:480px;">
+
+                    <!-- Logo -->
+                    <tr>
+                        <td align="center" style="padding:0 0 18px 0;font-family:<?= $font ?>;font-size:26px;font-weight:800;letter-spacing:-1px;color:#1C1917;">
+                            <?= $name ?><span style="color:#F97316;">.</span>
+                        </td>
+                    </tr>
+
+                    <!-- Card -->
+                    <tr>
+                        <td style="background-color:#ffffff;border:1px solid #FED7AA;border-radius:16px;padding:32px 28px;font-family:<?= $font ?>;color:#1C1917;">
+
+                            <h1 style="margin:0 0 10px 0;font-size:22px;line-height:1.3;">Your sign in code</h1>
+
+                            <p style="margin:0 0 20px 0;font-size:15px;line-height:1.6;color:#57534E;">
+                                Enter this code to sign in to <?= $name ?>.
+                            </p>
+
+                            <!-- Code box -->
+                            <div style="background-color:#FFEDD5;border:1px solid #FDBA74;border-radius:12px;padding:22px 12px;text-align:center;font-family:Consolas,Menlo,monospace;font-size:36px;font-weight:700;letter-spacing:10px;color:#C2410C;">
+                                <?= $e($code) ?>
+                            </div>
+
+                            <p style="margin:20px 0 0 0;font-size:13px;line-height:1.6;color:#57534E;">
+                                This code expires in <strong><?= (int) $minutes ?> minutes</strong>.
+                                Do not share it with anyone. If you did not ask for it, you can ignore this e-mail.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td align="center" style="padding:18px 8px 0 8px;font-family:<?= $font ?>;font-size:12px;color:#78716C;">
+                            &copy; <?= date('Y') ?> <?= $name ?>. This is an automated message, please do not reply.
+                        </td>
+                    </tr>
+
+                </table>
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>
+    <?php
+    return ob_get_clean();
 }
 
-// Sends the sign in code. Returns true on success, false on failure (reason in $GLOBALS['last_mail_error']).
+// Sends the sign in code - returns true/false 
 function waptrix_send_otp_email($toEmail, $code)
 {
     global $MAIL_MODE, $SMTP_HOST, $SMTP_PORT, $SMTP_SECURE, $SMTP_USERNAME, $SMTP_PASSWORD, $SMTP_FROM_EMAIL, $SMTP_FROM_NAME, $SMTP_VERIFY_PEER;
@@ -280,7 +319,7 @@ function waptrix_send_otp_email($toEmail, $code)
         return false;
     }
 
-    // Try the configured port first. If the host blocks it (could not connect), try the other Gmail port.
+    // Try the set port first. If it cannot connect, try the other Gmail port
     $attempts = [[$SMTP_PORT, $SMTP_SECURE]];
     if ($SMTP_HOST === 'smtp.gmail.com') {
         $attempts[] = ((int) $SMTP_PORT === 465) ? [587, 'tls'] : [465, 'ssl'];
@@ -294,7 +333,7 @@ function waptrix_send_otp_email($toEmail, $code)
         } catch (WaptrixSmtpException $e) {
             $lastError = $e->getMessage();
             error_log('[waptrix-mail] ' . $lastError . ' (port ' . $try[0] . ') | conversation: ' . implode(' \\ ', $mailer->getLog()));
-            // only try the other port when we could not even connect (wrong login etc. would fail the same way)
+            // other port only if we could not connect
             if (strpos($lastError, 'Could not connect') !== 0) {
                 break;
             }

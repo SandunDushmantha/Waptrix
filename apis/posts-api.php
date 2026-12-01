@@ -1,20 +1,5 @@
 <?php
-/* =====================================================================
-   apis/posts-api.php - creating a gig (POST, multipart/form-data, JSON answer)
-   Only a signed in person (e-mail + code) can publish a gig.
-
-   POST ?action=add_category     field: name           adds a category for the signed in user (shown only to that user)
-   POST ?action=delete_category  field: id             deletes one of the user's own categories (its gigs move to "Other")
-   POST ?action=upload_image     field: file           uploads ONE image exactly as it is (original quality, never resized or compressed).
-                                 The image waits in upload/services/tmp until the gig is saved. Answer: path + token.
-   POST ?action=create_post
-        fields: name, mobile, title, category_id, description,
-                packages (JSON text, 5 items), images (JSON list of the {p, t} answers of upload_image, 1 to 10)
-   POST ?action=update_post      edit YOUR OWN gig. Same fields as create_post plus
-                                 id (public id of the gig) and image_order (JSON list in the order the images must be shown:
-                                 an old image path as text, or the {p, t} answer of upload_image for a new image)
-   POST ?action=delete_post      field: id (public id)   deletes YOUR OWN gig and its image files
-   ===================================================================== */
+/* create, edit and delete gigs */
 
 include_once __DIR__ . '/config.php';
 
@@ -33,7 +18,7 @@ function pp_text($key)
     return isset($_POST[$key]) && is_string($_POST[$key]) ? $_POST[$key] : '';
 }
 
-// The signed in user (or a 401 answer).
+// Signed in user
 function pp_user(PDO $pdo, $message)
 {
     if (empty($_COOKIE[WAPTRIX_SESSION_NAME])) {
@@ -47,8 +32,7 @@ function pp_user(PDO $pdo, $message)
     return $user;
 }
 
-// Sri Lankan mobile numbers only. Accepted: +94 77 123 4567, 94771234567, 0094771234567, 077 123 4567 (070 - 078).
-// Returns the number in the form 94771234567, or '' when it is not a Sri Lankan mobile number.
+// Sri Lankan mobile -> 94771234567, or '' if invalid
 function pp_lk_mobile($raw)
 {
     $s = preg_replace('/[\s\-().]+/', '', (string) $raw);
@@ -58,7 +42,7 @@ function pp_lk_mobile($raw)
     return '';
 }
 
-// Reads and checks the text fields that create_post and update_post share. Stops with a JSON error when something is wrong.
+// Validates fields shared by create post and update post
 function pp_read_gig_fields(PDO $pdo, $userId)
 {
     $name = waptrix_clean_line(pp_text('name'));
@@ -81,7 +65,7 @@ function pp_read_gig_fields(PDO $pdo, $userId)
         waptrix_fail(422, 'The title can be at most ' . WAPTRIX_MAX_TITLE . ' characters.');
     }
     $categoryId = (int) pp_text('category_id');
-    // a normal category, or one this user added
+    // normal category or user's own
     $cat = $pdo->prepare('SELECT COUNT(*) FROM category WHERE id = :id AND (user_id IS NULL OR user_id = :u)');
     $cat->execute([':id' => $categoryId, ':u' => $userId]);
     if ($categoryId <= 0 || !(int) $cat->fetchColumn()) {
@@ -102,7 +86,7 @@ function pp_read_gig_fields(PDO $pdo, $userId)
             'description' => $description, 'packages' => $packages];
 }
 
-// Finds a gig by its public id and makes sure it belongs to this user. 404 = no such gig, 403 = somebody else's gig.
+// Finds a gig and checks it belongs to this user 
 function pp_own_gig(PDO $pdo, $publicId, $userId)
 {
     if (!waptrix_valid_public_id($publicId)) {
@@ -120,9 +104,9 @@ function pp_own_gig(PDO $pdo, $publicId, $userId)
     return $gig;
 }
 
-// ---- images: every image is uploaded on its own and saved exactly as it was sent (no resizing, no compression) ----
-const PP_MAX_IMAGE_BYTES = 15728640;            // 15 MB per image (the PHP limits of the host can be smaller - see pp_image_limit)
-const PP_STAGE_DIR = 'upload/services/tmp';     // uploaded images wait here until the gig is saved
+// ---- images: uploaded one by one, saved as sent (no resize) ----
+const PP_MAX_IMAGE_BYTES = 15728640;            // 15 MB per image
+const PP_STAGE_DIR = 'upload/services/tmp';     // waiting folder until the gig is saved
 
 function pp_ini_bytes($v)
 {
@@ -142,7 +126,7 @@ function pp_ini_bytes($v)
     return (int) $n;
 }
 
-// The biggest image the server accepts: our limit, or the PHP limits of the host when they are smaller.
+// Max image size allowed
 function pp_image_limit()
 {
     $limit = PP_MAX_IMAGE_BYTES;
@@ -166,14 +150,13 @@ function pp_root()
     return rtrim($root, '/');
 }
 
-// Proof that an image in the staging folder was uploaded by this user (so nobody can use somebody else's file).
+// Waiting image belongs to this user
 function pp_stage_token($userId, $rel)
 {
     return hash_hmac('sha256', (int) $userId . '|' . $rel, WAPTRIX_OTP_SECRET);
 }
 
-// Moves uploaded (staged) images into upload/services and returns their final paths in the same order.
-// $items = list of ['p' => path, 't' => token] (the answers of upload_image). Stops with an error when one is not valid.
+// Moves waiting images to upload/services - returns final paths in order
 function pp_take_staged($items, $userId)
 {
     $root = pp_root();
@@ -207,7 +190,7 @@ try {
     switch ($action) {
 
         case 'create_post':
-            // 1) must be signed in
+            // must be signed in
             if (empty($_COOKIE[WAPTRIX_SESSION_NAME])) {
                 waptrix_fail(401, 'Please sign in to publish a gig.');
             }
@@ -219,19 +202,19 @@ try {
             $userId = (int) $user['id'];
             waptrix_guard_post_size();
 
-            // 2) validate the text fields (name, Sri Lankan mobile, title, category, description, packages)
+            // validate text fields
             $f = pp_read_gig_fields($pdo, $userId);
             $name = $f['name']; $mobile = $f['mobile']; $title = $f['title'];
             $categoryId = $f['category_id']; $description = $f['description']; $packages = $f['packages'];
 
-            // 3) not too many gigs in one hour
+            // hourly limit
             $recent = $pdo->prepare('SELECT COUNT(*) FROM services WHERE user_id = :u AND created_at > (NOW() - INTERVAL 1 HOUR)');
             $recent->execute([':u' => $userId]);
             if ((int) $recent->fetchColumn() >= WAPTRIX_MAX_GIGS_PER_HOUR) {
                 waptrix_fail(429, 'You are publishing too quickly. Please try again later.');
             }
 
-            // 4) images (at least one). Each image was uploaded on its own with upload_image (original quality).
+            // images (at least one)
             $staged = json_decode(pp_text('images'), true);
             if (is_array($staged) && $staged) {
                 if (count($staged) > WAPTRIX_MAX_IMAGES) {
@@ -239,7 +222,7 @@ try {
                 }
                 $paths = pp_take_staged($staged, $userId);
             } else {
-                try {                                   // older way: the files are sent together with the form
+                try {                                  
                     $paths = waptrix_store_gig_images($_FILES);
                 } catch (RuntimeException $e) {
                     waptrix_fail(422, $e->getMessage());
@@ -249,12 +232,12 @@ try {
                 waptrix_fail(422, 'Please add at least one image.');
             }
 
-            // 5) save: seller details + the gig
+            // save seller details and gig
             try {
                 $pdo->beginTransaction();
                 $pdo->prepare('UPDATE `user` SET name = :n, mobile = :m WHERE id = :id')
                     ->execute([':n' => $name, ':m' => $mobile, ':id' => $userId]);
-                $publicId = waptrix_new_public_id($pdo);   // the id shown in the address: /gig/k7m2x9qp4a
+                $publicId = waptrix_new_public_id($pdo);   // id used in the address
                 $pdo->prepare(
                     'INSERT INTO services (public_id, title, category_id, description, user_id, images, packages)
                      VALUES (:pid, :t, :c, :d, :u, :i, :p)'
@@ -281,13 +264,13 @@ try {
             break;
 
         case 'upload_image':
-            // ONE image per request, saved exactly as it was sent (original quality). It waits in upload/services/tmp until the gig is saved.
+            // one image per request, kept in the waiting folder
             $user = pp_user($pdo, 'Please sign in to upload images.');
             $userId = (int) $user['id'];
             $limit = pp_image_limit();
             $tooBig = 'This image is too big. The server accepts images up to ' . pp_mb($limit) . ' MB each.';
             if (empty($_FILES['file']) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
-                waptrix_fail(413, $tooBig);            // PHP dropped the whole upload because it is over the limit of the host
+                waptrix_fail(413, $tooBig);            // PHP dropped the upload (over host limit)
             }
             $file = $_FILES['file'] ?? null;
             if (!is_array($file) || is_array($file['name'] ?? null)) {
@@ -317,7 +300,7 @@ try {
             if (!is_writable($dir)) {
                 waptrix_fail(500, 'The image folder is not writable. Set the permission of ' . WAPTRIX_UPLOAD_DIR . ' to 755 or 775.');
             }
-            // clean up: waiting images that were never used (older than 24 hours); at most 40 waiting images per user
+            // clean up old waiting images
             $waiting = 0;
             foreach ((array) glob($dir . '/u*-*') as $old) {
                 if (!is_file($old)) {
@@ -342,14 +325,14 @@ try {
             break;
 
         case 'update_post':
-            // edit one of YOUR OWN gigs
+            // edit own gig
             $user = pp_user($pdo, 'Please sign in to edit your gig.');
             $userId = (int) $user['id'];
             waptrix_guard_post_size();
             $gig = pp_own_gig($pdo, pp_text('id'), $userId);
             $f = pp_read_gig_fields($pdo, $userId);
 
-            // images: the final list is built from image_order (old image paths + the answers of upload_image for new images)
+            // final image list from image_order 
             $oldImages = waptrix_decode_images($gig['images']);
             $order = json_decode(pp_text('image_order'), true);
             if (!is_array($order)) {
@@ -360,13 +343,13 @@ try {
             if ($wanted > WAPTRIX_MAX_IMAGES) {
                 waptrix_fail(422, 'You can upload at most ' . WAPTRIX_MAX_IMAGES . ' images.');
             }
-            $newPaths = pp_take_staged($stagedItems, $userId);                         // new images, in the same order
+            $newPaths = pp_take_staged($stagedItems, $userId);                         // new images in order
             $final = [];
             $si = 0;
             foreach ($order as $tok) {
-                if (is_array($tok)) {                                                  // a newly uploaded image
+                if (is_array($tok)) {                                                  // new image
                     $final[] = $newPaths[$si++];
-                } elseif (is_string($tok) && in_array($tok, $oldImages, true) && !in_array($tok, $final, true)) {   // an old image that is kept
+                } elseif (is_string($tok) && in_array($tok, $oldImages, true) && !in_array($tok, $final, true)) {   // kept old image
                     $final[] = $tok;
                 }
             }
@@ -403,14 +386,14 @@ try {
                 }
                 throw $e;
             }
-            foreach (array_diff($oldImages, $final) as $gone) {                         // images the user removed
+            foreach (array_diff($oldImages, $final) as $gone) {                         // removed images
                 waptrix_delete_upload($gone);
             }
             waptrix_ok(['id' => $gig['public_id'], 'url' => waptrix_abs_url('gig/' . $gig['public_id'])], 'Your gig was updated.');
             break;
 
         case 'delete_post':
-            // delete one of YOUR OWN gigs
+            // delete own gig
             $user = pp_user($pdo, 'Please sign in to delete your gig.');
             $userId = (int) $user['id'];
             $gig = pp_own_gig($pdo, pp_text('id'), $userId);
@@ -419,7 +402,7 @@ try {
             if ($del->rowCount() < 1) {
                 waptrix_fail(404, 'Gig not found.');
             }
-            foreach (waptrix_decode_images($gig['images']) as $img) {                   // remove its image files too
+            foreach (waptrix_decode_images($gig['images']) as $img) {                   // remove image files
                 waptrix_delete_upload($img);
             }
             waptrix_ok(['id' => $gig['public_id']], 'Your gig was deleted.');
@@ -433,7 +416,7 @@ try {
                 || !preg_match('/^[\p{L}\p{N}][\p{L}\p{N} &\-.,\'\/()+]*$/u', $catName)) {
                 waptrix_fail(422, 'Enter a category name of 2 to ' . WAPTRIX_MAX_CATEGORY_NAME . ' characters (letters and numbers).');
             }
-            // already in the list (a normal one, or one of yours)? then just use it
+            // already exists? then reuse it
             $find = $pdo->prepare('SELECT id, name, user_id FROM category WHERE name = :n AND (user_id IS NULL OR user_id = :u) LIMIT 1');
             $find->execute([':n' => $catName, ':u' => $userId]);
             $row = $find->fetch();
@@ -454,7 +437,7 @@ try {
                 if ($e->getCode() !== '23000') {
                     throw $e;
                 }
-                $find->execute([':n' => $catName, ':u' => $userId]);   // added at the same moment: use that one
+                $find->execute([':n' => $catName, ':u' => $userId]);   // added at the same moment
                 $row = $find->fetch();
                 if (!$row) {
                     throw $e;
@@ -476,7 +459,7 @@ try {
             }
             $pdo->beginTransaction();
             try {
-                // gigs in this category move to the normal "Other" category (created when missing)
+                // move its gigs to "Other" (create if missing)
                 $oth = $pdo->query("SELECT id FROM category WHERE name = 'Other' AND user_id IS NULL ORDER BY id LIMIT 1");
                 $otherId = (int) $oth->fetchColumn();
                 if ($otherId <= 0) {

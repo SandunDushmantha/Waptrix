@@ -1,24 +1,16 @@
 <?php
-/* =====================================================================
-   apis/config.php - Waptrix shared config
-   1. Database connection settings  (edit the 4 lines below)
-   2. Site constants
-   3. JSON response helpers, images / packages arrays (stored as JSON)
-   4. Page helpers (paths, urls, sign in session, page init)
-   ===================================================================== */
+
 
 if (defined('WAPTRIX_CONFIG_LOADED')) {
     return;
 }
 define('WAPTRIX_CONFIG_LOADED', true);
 
-/* ---------------------------------------------------------------------
-   1. DATABASE CONNECTION  (XAMPP defaults)
-   --------------------------------------------------------------------- */
+/* --- DATABASE CONNECTION --- */
 $db_host = 'sql302.infinityfree.com';
-$db_name = 'if0_43225243_waptrix';   // the database created by schema.sql
+$db_name = 'if0_43225243_waptrix';   // database name
 $db_user = 'if0_43225243';
-$db_pass = 'pM95WXXZanffw';             // XAMPP: empty password
+$db_pass = 'pM95WXXZanffw';             // password
 
 
 $dsn = "mysql:host=$db_host;dbname=$db_name;charset=utf8mb4";
@@ -34,46 +26,43 @@ function waptrix_connect()
     return new PDO($GLOBALS['dsn'], $GLOBALS['db_user'], $GLOBALS['db_pass'], $GLOBALS['options']);
 }
  
-/* ---------------------------------------------------------------------
-   2. SITE CONSTANTS
-   --------------------------------------------------------------------- */
+/* ---- SITE CONSTANTS --- */
 const WAPTRIX_SITE_NAME        = 'Waptrix';
 const WAPTRIX_SITE_WORDMARK    = WAPTRIX_SITE_NAME . '.';
 const WAPTRIX_SITE_TAGLINE     = 'Find the right freelance service, right away';
 const WAPTRIX_SITE_DESCRIPTION = 'Hire talented freelancers for logos, websites, videos and more. Order in a tap on WhatsApp.';
 const WAPTRIX_SITE_LANG        = 'en';
 const WAPTRIX_SITE_LOGO        = 'favicon.svg';
-const WAPTRIX_SITE_URL         = '';   // optional fixed public URL, e.g. 'https://example.com/Waptrix/'. Empty = detect automatically.
+const WAPTRIX_SITE_URL         = '';   
 const WAPTRIX_CURRENCY         = 'LKR';
  
 /* ---- creating a gig ---- */
 const WAPTRIX_MAX_TITLE         = 100;
 const WAPTRIX_MAX_DESCRIPTION   = 3000;
 const WAPTRIX_MAX_IMAGES        = 10;
-const WAPTRIX_MAX_IMAGE_BYTES   = 5242880;   // 5 MB per image (the browser already makes them smaller)
-const WAPTRIX_MAX_POST_BYTES    = 41943040;  // 40 MB for the whole form (keep below upload_max_filesize / post_max_size)
+const WAPTRIX_MAX_IMAGE_BYTES   = 5242880;   // 5 MB per image
+const WAPTRIX_MAX_POST_BYTES    = 41943040;  // 40 MB per form
 const WAPTRIX_MAX_FEATURES      = 6;
 const WAPTRIX_MAX_GIGS_PER_HOUR = 5;
-const WAPTRIX_PUBLIC_ID_LENGTH  = 10;     // length of the public id of a gig (the part after /gig/ in the address)
-const WAPTRIX_MAX_CATEGORY_NAME = 40;     // characters, for a category a user adds with the "+" button
-const WAPTRIX_MAX_CUSTOM_CATEGORIES = 15; // how many categories one user can add
-const WAPTRIX_UPLOAD_DIR        = 'upload/services';   // image folder, relative to the project root
+const WAPTRIX_PUBLIC_ID_LENGTH  = 10;     // public id length
+const WAPTRIX_MAX_CATEGORY_NAME = 40;     // max chars, custom category
+const WAPTRIX_MAX_CUSTOM_CATEGORIES = 15; // max custom categories per user
+const WAPTRIX_UPLOAD_DIR        = 'upload/services';   // image folder
 const WAPTRIX_PACKAGE_NAMES     = ['Basic', 'Standard', 'Advanced', 'Premier', 'Ultimate'];
  
 /* ---- sign in (email + one time code) ---- */
-// TEMPORARY DEMO CODE: while apis/account-api.php is in demo mode, every e-mail signs in with this code.
-// Anyone who knows it can sign in as any e-mail address, so switch the demo mode off before the site goes public.
+// DEMO ONLY: every email signs in with this code. Turn off before going public.
 const WAPTRIX_DEMO_CODE = '000000';
-const WAPTRIX_DEBUG                = false;   // true = show the real mail error in the sign in page (only while setting up)
+const WAPTRIX_DEBUG                = false;   // true = show mail errors (setup only)
 const WAPTRIX_OTP_SECRET           = 'e9cfd3142ca17ec4e9a9a98b86ad610ebe9d44d3a8baeb15';
 const WAPTRIX_OTP_LENGTH           = 6;
 const WAPTRIX_OTP_EXPIRY_MINUTES   = 10;
-const WAPTRIX_OTP_MAX_ATTEMPTS     = 5;       // wrong tries allowed for one code
-const WAPTRIX_OTP_COOLDOWN_SECONDS = 60;      // wait before a new code can be requested
+const WAPTRIX_OTP_MAX_ATTEMPTS     = 5;       // wrong tries per code
+const WAPTRIX_OTP_COOLDOWN_SECONDS = 60;      // wait before new code
 const WAPTRIX_OTP_MAX_PER_HOUR     = 5;       // codes per email per hour
-const WAPTRIX_OTP_MAX_PER_IP_HOUR  = 20;      // codes per IP address per hour
+const WAPTRIX_OTP_MAX_PER_IP_HOUR  = 20;      // codes per IP per hour
 const WAPTRIX_SESSION_NAME         = 'waptrix_sid';
-const WAPTRIX_SESSION_SECONDS      = 2592000; // stay signed in for 30 days
+const WAPTRIX_SESSION_SECONDS      = 2592000; // 30 days
  
 /* ---------------------------------------------------------------------
    3. JSON RESPONSES + ARRAYS
@@ -184,16 +173,16 @@ function waptrix_service_select_sql()
             JOIN `user` u ON u.id = s.user_id';
 }
  
-// Public id of a gig: 10 lowercase letters / numbers, for example k7m2x9qp4a. This (not the database id) is shown in the address.
+// Public gig id: 10 lowercase letters/numbers
 function waptrix_valid_public_id($value)
 {
     return is_string($value) && preg_match('/^[a-z0-9]{' . WAPTRIX_PUBLIC_ID_LENGTH . '}$/', $value) === 1;
 }
  
-// A new random public id that no gig uses yet.
+// New unused public id
 function waptrix_new_public_id(PDO $pdo)
 {
-    $alphabet = '23456789abcdefghjkmnpqrstuvwxyz';   // no 0 o 1 l i, so it is easy to read and type
+    $alphabet = '23456789abcdefghjkmnpqrstuvwxyz';   // no look-alike characters
     $max = strlen($alphabet) - 1;
     $check = $pdo->prepare('SELECT 1 FROM services WHERE public_id = :p LIMIT 1');
     for ($try = 0; $try < 20; $try++) {
@@ -209,7 +198,7 @@ function waptrix_new_public_id(PDO $pdo)
     throw new RuntimeException('Could not create a public id.');
 }
  
-// Finds a gig by its public id (returns the row, or false).
+// Find gig by public id
 function waptrix_find_service(PDO $pdo, $publicId)
 {
     if (!waptrix_valid_public_id($publicId)) {
@@ -224,7 +213,7 @@ function waptrix_shape_card(array $row)
 {
     $images = waptrix_decode_images($row['images'] ?? null);
     return [
-        'id'          => $row['public_id'],   // public id (the database id is never sent to the browser)
+        'id'          => $row['public_id'],   // public id
         'title'       => $row['title'],
         'category'    => $row['category'],
         'seller_name' => $row['seller_name'],
@@ -275,11 +264,11 @@ function waptrix_detect_paths()
     $projectRoot = str_replace('\\', '/', (string) realpath(__DIR__ . '/..'));
     $basePath = '/';
  
-    // Method 1 (most reliable, works on XAMPP and shared hosting): compare the script URL with the script file
+    // Method 1: compare script URL with script file
     $scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
     $scriptFile = str_replace('\\', '/', (string) realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')));
     if ($scriptName !== '' && $scriptFile !== '' && $projectRoot !== '' && strpos($scriptFile, $projectRoot . '/') === 0) {
-        $rel = substr($scriptFile, strlen($projectRoot) + 1);       // e.g. "account/sign-in.php" or "gig.php"
+        $rel = substr($scriptFile, strlen($projectRoot) + 1);       // e.g. "gig.php"
         $len = strlen($rel);
         if ($len > 0 && substr($scriptName, -$len) === $rel) {
             $base = substr($scriptName, 0, strlen($scriptName) - $len);   // e.g. "/Waptrix/" or "/"
@@ -289,7 +278,7 @@ function waptrix_detect_paths()
         }
     }
  
-    // Method 2 (fallback): compare the project folder with the document root
+    // Method 2: compare project folder with document root
     $docRoot = str_replace('\\', '/', (string) realpath($_SERVER['DOCUMENT_ROOT'] ?? ''));
     if ($projectRoot !== '' && $docRoot !== '' && stripos($projectRoot, $docRoot) === 0) {
         $rel = trim(substr($projectRoot, strlen($docRoot)), '/');
@@ -362,7 +351,7 @@ function waptrix_start_session()
     session_start();
 }
  
-// Returns ['id' => .., 'name' => .., 'email' => ..] (a row of the `user` table) of the signed in person, or null.
+// Returns the signed-in user row, or null
 function waptrix_current_user(PDO $pdo)
 {
     $row = null;
@@ -375,7 +364,7 @@ function waptrix_current_user(PDO $pdo)
     return $row;
 }
  
-// Only allow redirects to a path inside this site (blocks open redirects).
+// Only allow redirects inside this site
 function waptrix_safe_redirect($value)
 {
     global $basePath;
@@ -405,7 +394,7 @@ function waptrix_json_input()
     return is_array($data) ? $data : [];
 }
  
-// POST requests must come from this site (blocks cross-site form posts).
+// POST must come from this site
 function waptrix_check_origin()
 {
     if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site') {
@@ -422,8 +411,7 @@ function waptrix_check_origin()
     }
 }
  
-// Every page calls this first: finds the base path (/Waptrix/), connects to the database
-// and loads the signed in person ($me / $isLoggedIn) when there is a sign in cookie.
+// Every page calls this first: base path, DB, signed-in user
 function waptrix_page_init()
 {
     global $pdo, $basePath, $projectRoot, $me, $isLoggedIn;
@@ -466,14 +454,14 @@ function waptrix_len($text)
     return function_exists('mb_strlen') ? mb_strlen((string) $text, 'UTF-8') : strlen((string) $text);
 }
  
-// One line of text: no control characters, single spaces.
+// One line, no control chars
 function waptrix_clean_line($text)
 {
     $text = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string) $text);
     return trim(preg_replace('/\s+/u', ' ', (string) $text));
 }
  
-// Many lines of text: keeps line breaks, removes control characters.
+// Multi-line, keeps line breaks
 function waptrix_clean_text($text)
 {
     $text = str_replace(["\r\n", "\r"], "\n", (string) $text);
@@ -487,7 +475,7 @@ function waptrix_valid_name($name)
     return (bool) preg_match('/^[\p{L}\p{M}][\p{L}\p{M} .\'\-]*$/u', (string) $name);
 }
  
-// WhatsApp number -> digits only with country code. 0771234567 is treated as a Sri Lankan number (94771234567).
+// WhatsApp number -> digits with country code (07x -> 94)
 function waptrix_normalize_mobile($raw)
 {
     $digits = preg_replace('/\D+/', '', (string) $raw);
@@ -508,7 +496,7 @@ function waptrix_guard_post_size()
     }
 }
  
-// Reads the "packages" JSON sent by the form and returns the clean array, or an error message (string).
+// Validates packages JSON; returns array or error string
 function waptrix_build_packages($json)
 {
     $in = json_decode((string) $json, true);
@@ -558,9 +546,7 @@ function waptrix_build_packages($json)
     return $out;
 }
  
-// Turns the uploaded $_FILES['image'] into an array of file names inside upload/services.
-// Returns the relative paths ["upload/services/xxx.jpg", ...] (this array is saved as JSON in services.images).
-// Throws RuntimeException with a message for the user when something is wrong.
+// Saves uploaded images; returns relative paths. Throws on error.
 function waptrix_store_gig_images(array $files)
 {
     if (empty($files['image']) || !is_array($files['image']['name'] ?? null)) {
@@ -625,7 +611,7 @@ function waptrix_store_gig_images(array $files)
     return $saved;
 }
  
-// Deletes one uploaded image (only inside the upload folder).
+// Delete one uploaded image
 function waptrix_delete_upload($relPath)
 {
     $relPath = (string) $relPath;
@@ -638,4 +624,3 @@ function waptrix_delete_upload($relPath)
         @unlink($full);
     }
 }
- 

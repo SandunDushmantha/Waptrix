@@ -1,13 +1,4 @@
 <?php
-/* =====================================================================
-   apis/services-api.php - Waptrix API (all actions are GET requests)
-
-   ?action=get_categories
-   ?action=get_services   &limit=8 &offset=0 &category_id=1 &q=logo
-   ?action=get_service    &id=k7m2x9qp4a   (the public id of the gig)
-   ?action=get_related    &id=1 &limit=4
-   ?action=get_order      &id=1 &package=premier
-   ===================================================================== */
 
 include_once __DIR__ . '/config.php';
 
@@ -137,7 +128,7 @@ try {
             if (strlen($digits) < 8) {
                 waptrix_fail(409, 'The seller has no WhatsApp number yet.');
             }
-            // Reference number for the message (not saved: there is no orders table yet)
+            // Reference number for the message
             $ref = strtoupper(bin2hex(random_bytes(3)));
             $message = "Hi {$row['seller_name']}! I would like to order:\n"
                 . "Gig: {$row['title']}\n"
