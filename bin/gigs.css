@@ -1,8 +1,4 @@
-/* =====================================================================
-   bin/gigs.css - "My gigs" page, the edit page, the owner bar on a gig page,
-   and the confirm / success pop ups. Dark theme: all colours are the variables of bin/theme.css (:root).
-   Loaded by components/header.php after theme.css and index.css.
-   ===================================================================== */
+/* css of My gigs page, the edit page, the owner bar on a gig page */
 
 /* ---- pop ups: confirm + success (the alert box itself is in bin/index.css) ---- */
 .modal__actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:2px}

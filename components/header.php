@@ -1,8 +1,5 @@
 <?php
-// components/header.php - shared <head> + navbar.
-// The SEO tags come from components/seo-setting.html.
-// Before including: require apis/config.php, call waptrix_page_init(), and set $pageTitle
-// (optional: $pageDescription, $robots, $canonicalUrl, $pageImage, $pageImageAlt, $ogType, $pageSchema).
+
 global $basePath, $me, $isLoggedIn;
 
 $pageTitle       = $pageTitle ?? WAPTRIX_SITE_NAME;
@@ -27,7 +24,7 @@ $schemaTag = !empty($pageSchema)
 
 $seoFile = __DIR__ . '/seo-setting.html';
 $seoHtml = is_file($seoFile) ? (string) file_get_contents($seoFile) : '<title>' . waptrix_e($fullTitle) . '</title>';
-$seoHtml = preg_replace('/^\s*<!--.*?-->\s*/s', '', $seoHtml, 1); // drop the explanation comment at the top of the file
+$seoHtml = preg_replace('/^\s*<!--.*?-->\s*/s', '', $seoHtml, 1); 
 $seoHtml = strtr($seoHtml, [
     '{{TITLE}}'             => waptrix_e($fullTitle),
     '{{DESCRIPTION}}'       => waptrix_e($metaDescription),
@@ -45,7 +42,7 @@ $seoHtml = strtr($seoHtml, [
 
 $meLabel = !empty($me) ? ((isset($me['name']) && trim((string) $me['name']) !== '') ? trim($me['name']) : $me['email']) : '';
 
-// Sign In link -> /sign-in (comes back to the same page after signing in)
+// comes back to the same page after signing in
 $here = strtok($_SERVER['REQUEST_URI'], '?');
 $signInUrl = $basePath . 'sign-in';
 if ($here !== $basePath && strpos($here, $basePath . 'sign-in') !== 0) {
@@ -60,11 +57,8 @@ $createUrl = $basePath . 'create';
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <?= $seoHtml ?>
 
-<script>document.documentElement.className += ' wx-js';</script>   <!-- JavaScript is on: pictures fade in when fully loaded (see bin/gigs.css) -->
-<meta name="color-scheme" content="dark">
+<script>document.documentElement.className += ' wx-js';</script>  
 <meta name="theme-color" content="#0F172A">
-<!-- Fonts: Poppins (headings) and Roboto (text) from Google Fonts. If they cannot load, the browser/system font is used (see font-family in bin/theme.css). -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= waptrix_asset('bin/theme.css') ?>">

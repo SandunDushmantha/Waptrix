@@ -1,14 +1,4 @@
-<!--
-  seo-setting.html - ALL the SEO tags of the site live in this one file.
-  components/header.php reads it and replaces the {{PLACEHOLDERS}} for every page,
-  so you edit the SEO tags here only (title format, Open Graph, Twitter card, favicon ...).
-
-  Where the values come from (set in each page before it includes header.php):
-    {{TITLE}} {{OG_TITLE}}  <- $pageTitle        {{DESCRIPTION}} <- $pageDescription
-    {{ROBOTS}}              <- $robots           {{CANONICAL}}   <- $canonicalUrl
-    {{OG_IMAGE_TAGS}}       <- $pageImage        {{SCHEMA}}      <- $pageSchema (JSON-LD)
-    {{OG_TYPE}}             <- $ogType
--->
+<!-- ALL the SEO tags of the site live in this file-->
 <title>{{TITLE}}</title>
 <meta name="description" content="{{DESCRIPTION}}">
 <meta name="robots" content="{{ROBOTS}}">
@@ -29,5 +19,5 @@
 <meta name="twitter:description" content="{{DESCRIPTION}}">
 {{TWITTER_IMAGE_TAG}}
 
-<!-- Schema markup (structured data for search engines) -->
+
 {{SCHEMA}}

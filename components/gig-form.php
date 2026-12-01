@@ -1,11 +1,8 @@
 <?php
-// components/gig-form.php - the "create a gig" form (create.php) and the "edit your gig" form (edit.php).
-// Needs: $categories (id, name, user_id) and $seller (name, mobile).
-// Optional: $editGig = [id, title, category_id, description, packages[]] - when it is set the form is filled in for editing.
-// The behaviour is in bin/index.js (create section).
+
 $editGig = $editGig ?? null;
 $isEdit = is_array($editGig);
-// small helpers for filling the 5 package cards when editing
+// filling the 5 package cards when editing
 $pkField = function ($i, $key) use ($editGig) {
     $p = $editGig['packages'][$i] ?? null;
     if (!is_array($p)) {
@@ -21,8 +18,7 @@ $pkField = function ($i, $key) use ($editGig) {
 };
 ?>
 <?php
-// biggest image the server accepts (15 MB, or the PHP limits of the host when they are smaller) - shown to the user and checked in bin/index.js
-$maxImageMb = 15.0;
+// large image size the server accepts (15 MB)
 foreach (['upload_max_filesize', 'post_max_size'] as $iniKey) {
     $iniVal = trim((string) ini_get($iniKey));
     if ($iniVal === '') {

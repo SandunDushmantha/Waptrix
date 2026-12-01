@@ -1,22 +1,5 @@
-/* =====================================================================
-   bin/index.css - Waptrix page styles (DARK THEME - colours are variables from bin/theme.css :root)
-   Each section has its mobile styles first, then desktop (min-width: 768px).
 
-   1. index.php - home page and search results
-   2. gig.php + order-confirm.php - page wrapper
-   3. gig.php - gig page (image slider + 5 packages)
-   4. order-confirm.php - order confirm page
-   5. info/*.php - about, terms, privacy
-   6. account/sign-in.php - sign in with email + code
-   7. create.php - create a gig form
-
-   Shared styles (buttons, cards, navbar, footer) are in bin/theme.css
-   ===================================================================== */
-
-
-/* =====================================================================
-   1. INDEX.PHP - HOME PAGE AND SEARCH RESULTS
-   ===================================================================== */
+/* INDEX.PHP - HOME PAGE AND SEARCH RESULTS */
 
 /* Hero */
 .hero{position:relative;isolation:isolate;color:#fff;padding:36px 16px 40px;background:#0B1120 url('hero-bg.jpg') center/cover no-repeat}
