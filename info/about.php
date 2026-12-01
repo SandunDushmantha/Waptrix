@@ -1,5 +1,4 @@
 <?php
-// info/about.php - URL: /Waptrix/info/about
 require_once __DIR__ . '/../apis/config.php';
 waptrix_page_init();
 $pageTitle = 'About us';

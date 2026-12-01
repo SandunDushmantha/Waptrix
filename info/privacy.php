@@ -1,5 +1,4 @@
 <?php
-// info/privacy.php - URL: /Waptrix/info/privacy
 require_once __DIR__ . '/../apis/config.php';
 waptrix_page_init();
 $pageTitle = 'Privacy';

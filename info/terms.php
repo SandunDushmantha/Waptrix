@@ -1,5 +1,4 @@
 <?php
-// info/terms.php - URL: /Waptrix/info/terms
 require_once __DIR__ . '/../apis/config.php';
 waptrix_page_init();
 $pageTitle = 'Terms';
